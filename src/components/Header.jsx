@@ -1,101 +1,87 @@
-import { useState } from 'react';
+import React from "react";
 
-function Header({ currentPage, onNavigate, wishlistCount, user, onLogout }) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  const handleNavClick = (path) => {
-    onNavigate(path);
-    setIsMenuOpen(false);
-  };
-
-  const goAuthOrProfile = () => {
-    if (user) handleNavClick('/profile');
-    else handleNavClick('/auth');
-  };
+export default function Header({
+  currentPage,
+  onNavigate,
+  wishlistCount,
+  user,
+  onLogout,
+}) {
+  const isActive = (path) => currentPage === path;
 
   return (
     <header className="header">
-      <div className="header-inner">
-        <button
-          className="burger"
-          aria-label="Открыть меню"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-        >
-          <span />
-          <span />
-        </button>
-
-        <nav className={`header-nav ${isMenuOpen ? 'header-nav--open' : ''}`}>
+      <div className="header__inner">
+        <nav className="header__nav">
           <button
-            className={`nav-link ${currentPage === 'home' ? 'active' : ''}`}
-            onClick={() => handleNavClick('/')}
+            className={
+              "header__link" + (isActive("/") ? " header__link--active" : "")
+            }
+            onClick={() => onNavigate("/")}
           >
             Новинки
           </button>
           <button
-            className={`nav-link ${currentPage === 'catalog' ? 'active' : ''}`}
-            onClick={() => handleNavClick('/catalog')}
+            className={
+              "header__link" +
+              (isActive("/catalog") ? " header__link--active" : "")
+            }
+            onClick={() => onNavigate("/catalog")}
           >
-            Каталог
+            Одежда
           </button>
+          <button className="header__link" onClick={() => onNavigate("/accessories")}>
+            Аксессуары
+          </button>
+          <button className="header__link" onClick={() => onNavigate("/sale")}>
+            SALE
+          </button>
+          {/* НОВОСТИ */}
           <button
-            className={`nav-link ${currentPage === 'news' ? 'active' : ''}`}
-            onClick={() => handleNavClick('/news')}
+            className={
+              "header__link" +
+              (isActive("/news") ? " header__link--active" : "")
+            }
+            onClick={() => onNavigate("/news")}
           >
             Новости
           </button>
-          <button
-            className={`nav-link ${
-              currentPage === 'profile' || currentPage === 'auth' ? 'active' : ''
-            }`}
-            onClick={goAuthOrProfile}
-          >
-            {user ? 'Личный кабинет' : 'Вход / Регистрация'}
-          </button>
         </nav>
 
-        <div className="header-logo">M&amp;M</div>
+        <div className="header__logo" onClick={() => onNavigate("/")}>
+          M&amp;M
+        </div>
 
-        <div className="header-right">
-          <div className="search">
-            <span className="search-icon">🔍</span>
-            <input
-              className="search-input"
-              type="text"
-              placeholder="Поиск"
-            />
-          </div>
+        <div className="header__right">
+          {/* поиск */}
+          <button className="header__icon" aria-label="Поиск">
+            🔍
+          </button>
 
+          {/* избранное */}
           <button
-            className="icon-btn"
+            className="header__icon"
             aria-label="Избранное"
-            onClick={() => handleNavClick('/wishlist')}
-            title={`Избранное (${wishlistCount})`}
+            onClick={() => onNavigate("/wishlist")}
           >
-            ♡ <span className="wishlist-badge">{wishlistCount}</span>
+            ♡
+            {wishlistCount > 0 && (
+              <span className="header__badge">{wishlistCount}</span>
+            )}
           </button>
 
-          {user && (
-            <button
-              className="icon-btn"
-              type="button"
-              onClick={onLogout}
-              title="Выйти"
-            >
-              Выйти
-            </button>
-          )}
-
-          <button className="icon-btn" aria-label="Профиль">
+          {/* личный кабинет */}
+          <button
+            className="header__icon"
+            aria-label="Личный кабинет"
+            onClick={() =>
+              user ? onNavigate("/profile") : onNavigate("/auth")
+            }
+          >
             👤
-          </button>
-          <button className="icon-btn" aria-label="Корзина">
-            🛒
           </button>
         </div>
       </div>
     </header>
   );
 }
-
-export default Header;

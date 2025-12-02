@@ -172,7 +172,8 @@ function App() {
         )
       )}
 
-      <Footer />
+    <Footer onNavigate={handleNavigate} />
+
     </div>
   );
 }

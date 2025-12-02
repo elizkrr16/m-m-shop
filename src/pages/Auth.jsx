@@ -1,45 +1,59 @@
-import { useState } from 'react';
-import { useAuth } from '../store/hooks/useAuth';
+import { useState } from "react";
 
-export default function Auth() {
-  const { login, loading, error, clearError } = useAuth();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [email, setEmail] = useState('');
+export default function Auth({ onSubmitAuth, user }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    clearError();
-    login({ username, password, email });
+    if (!onSubmitAuth) return;
+    onSubmitAuth({ username: email, password, mode: "login" });
   };
 
   return (
-    <div className="auth">
-      <h1>Авторизация</h1>
-      <form onSubmit={handleSubmit}>
-        <input
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          placeholder="Логин"
-        />
-        <input
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email"
-        />
-        <input
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Пароль"
-          type="password"
-        />
+    <main className="page auth-page">
+      <div className="auth-page__inner">
+        <h1 className="auth-page__title">Вход</h1>
 
-        {error && <div className="error">{error}</div>}
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <label className="auth-form__field">
+            <span className="auth-form__label">E-mail</span>
+            <input
+              className="auth-form__input"
+              type="text"
+              placeholder="Введите E-mail"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
 
-        <button type="submit" disabled={loading}>
-          {loading ? 'Вход...' : 'Войти'}
-        </button>
-      </form>
-    </div>
+          <label className="auth-form__field">
+            <span className="auth-form__label">Пароль</span>
+            <input
+              className="auth-form__input"
+              type="password"
+              placeholder="Введите пароль"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+
+          <button className="auth-form__submit" type="submit">
+            Войти
+          </button>
+
+          <button
+            type="button"
+            className="auth-form__link"
+            onClick={() => {
+              setEmail("");
+              setPassword("");
+            }}
+          >
+            Регистрация / Забыли пароль?
+          </button>
+        </form>
+      </div>
+    </main>
   );
 }
