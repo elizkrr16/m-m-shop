@@ -1,74 +1,45 @@
 import { useState } from 'react';
+import { useAuth } from '../store/hooks/useAuth';
 
-function Auth({ onSubmitAuth, user }) {
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
+export default function Auth() {
+  const { login, loading, error, clearError } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!username.trim() || !password.trim()) {
-      setError('Заполните логин и пароль');
-      return;
-    }
-    setError('');
-    onSubmitAuth({ username: username.trim(), password: password.trim(), mode });
+    clearError();
+    login({ username, password, email });
   };
 
   return (
-    <main className="main">
-      <section className="section">
-        <h1 className="section-title">
-          {mode === 'login' ? 'Вход' : 'Регистрация'}
-        </h1>
+    <div className="auth">
+      <h1>Авторизация</h1>
+      <form onSubmit={handleSubmit}>
+        <input
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          placeholder="Логин"
+        />
+        <input
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Email"
+        />
+        <input
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Пароль"
+          type="password"
+        />
 
-        {user && (
-          <p className="posts-status">
-            Вы уже вошли как {user.username} ({user.role})
-          </p>
-        )}
+        {error && <div className="error">{error}</div>}
 
-        <div className="auth-tabs">
-          <button
-            type="button"
-            className={`filter-btn ${mode === 'login' ? 'active' : ''}`}
-            onClick={() => setMode('login')}
-          >
-            Вход
-          </button>
-          <button
-            type="button"
-            className={`filter-btn ${mode === 'register' ? 'active' : ''}`}
-            onClick={() => setMode('register')}
-          >
-            Регистрация
-          </button>
-        </div>
-
-        <form className="admin-login-form" onSubmit={handleSubmit}>
-          <input
-            type="text"
-            className="posts-input"
-            placeholder="Логин"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-          />
-          <input
-            type="password"
-            className="posts-input"
-            placeholder="Пароль"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <button className="btn-primary" type="submit">
-            {mode === 'login' ? 'Войти' : 'Зарегистрироваться'}
-          </button>
-          {error && <p className="posts-error">{error}</p>}
-        </form>
-      </section>
-    </main>
+        <button type="submit" disabled={loading}>
+          {loading ? 'Вход...' : 'Войти'}
+        </button>
+      </form>
+    </div>
   );
 }
-
-export default Auth;
