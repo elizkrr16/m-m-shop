@@ -1,38 +1,27 @@
-import { useState } from 'react';
-import { createPost, updatePost } from '../api';
+import { usePostForm } from '../hooks/usePostForm';
 
-function PostsForm({ onPostCreated, editingPost, onEditingComplete }) {
-  const [title, setTitle] = useState(editingPost?.title || '');
-  const [body, setBody] = useState(editingPost?.body || '');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+function PostsForm({
+  onPostCreated,
+  editingPost,
+  onEditingComplete,
+  isSubmitting,
+  onCancelEdit,
+}) {
+  const { title, body, setTitle, setBody, reset } = usePostForm(editingPost);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    if (!title.trim() || !body.trim()) {
-      setError('Заполните все поля');
-      return;
+    if (!title.trim() || !body.trim()) return;
+
+    const payload = { title, body };
+
+    if (editingPost) {
+      onEditingComplete(payload);
+    } else {
+      onPostCreated(payload);
     }
 
-    try {
-      setLoading(true);
-      setError('');
-
-      if (editingPost) {
-        const res = await updatePost(editingPost.id, { title, body });
-        onEditingComplete(res);
-      } else {
-        const res = await createPost({ title, body });
-        onPostCreated(res);
-      }
-
-      setTitle('');
-      setBody('');
-    } catch (e) {
-      setError('Ошибка при сохранении поста');
-    } finally {
-      setLoading(false);
-    }
+    reset();
   };
 
   return (
@@ -51,10 +40,21 @@ function PostsForm({ onPostCreated, editingPost, onEditingComplete }) {
         value={body}
         onChange={(e) => setBody(e.target.value)}
       />
-      <button className="btn-primary" type="submit" disabled={loading}>
+      <button className="btn-primary" type="submit" disabled={isSubmitting}>
         {editingPost ? 'Сохранить изменения' : 'Добавить новость'}
       </button>
-      {error && <p className="posts-error">{error}</p>}
+      {editingPost && (
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={() => {
+            reset();
+            onCancelEdit?.();
+          }}
+        >
+          Отменить редактирование
+        </button>
+      )}
     </form>
   );
 }

@@ -11,5 +11,8 @@ export const PAGES = {
   CATALOG: 'catalog',
   PRODUCT: 'product',
   WISHLIST: 'wishlist',
+  NEWS: 'news',
+  AUTH: 'auth',
+  PROFILE: 'profile',
   ADMIN: 'admin',
 };

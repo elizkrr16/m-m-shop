@@ -1,11 +1,16 @@
 import { useState } from 'react';
 
-function Header({ currentPage, onNavigate, wishlistCount }) {
+function Header({ currentPage, onNavigate, wishlistCount, user, onLogout }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const handleNavClick = (path) => {
     onNavigate(path);
     setIsMenuOpen(false);
+  };
+
+  const goAuthOrProfile = () => {
+    if (user) handleNavClick('/profile');
+    else handleNavClick('/auth');
   };
 
   return (
@@ -34,10 +39,18 @@ function Header({ currentPage, onNavigate, wishlistCount }) {
             Каталог
           </button>
           <button
-            className={`nav-link ${currentPage === 'admin' ? 'active' : ''}`}
-            onClick={() => handleNavClick('/admin')}
+            className={`nav-link ${currentPage === 'news' ? 'active' : ''}`}
+            onClick={() => handleNavClick('/news')}
           >
             Новости
+          </button>
+          <button
+            className={`nav-link ${
+              currentPage === 'profile' || currentPage === 'auth' ? 'active' : ''
+            }`}
+            onClick={goAuthOrProfile}
+          >
+            {user ? 'Личный кабинет' : 'Вход / Регистрация'}
           </button>
         </nav>
 
@@ -45,13 +58,14 @@ function Header({ currentPage, onNavigate, wishlistCount }) {
 
         <div className="header-right">
           <div className="search">
-            <span className="search-icon">⌕</span>
+            <span className="search-icon">🔍</span>
             <input
               className="search-input"
               type="text"
               placeholder="Поиск"
             />
           </div>
+
           <button
             className="icon-btn"
             aria-label="Избранное"
@@ -60,8 +74,24 @@ function Header({ currentPage, onNavigate, wishlistCount }) {
           >
             ♡ <span className="wishlist-badge">{wishlistCount}</span>
           </button>
-          <button className="icon-btn" aria-label="Профиль">👤</button>
-          <button className="icon-btn" aria-label="Корзина">🛒</button>
+
+          {user && (
+            <button
+              className="icon-btn"
+              type="button"
+              onClick={onLogout}
+              title="Выйти"
+            >
+              Выйти
+            </button>
+          )}
+
+          <button className="icon-btn" aria-label="Профиль">
+            👤
+          </button>
+          <button className="icon-btn" aria-label="Корзина">
+            🛒
+          </button>
         </div>
       </div>
     </header>

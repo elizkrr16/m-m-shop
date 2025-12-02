@@ -7,7 +7,8 @@ export function usePosts() {
   return useQuery({
     queryKey: POSTS_QUERY_KEY,
     queryFn: fetchPosts,
-    refetchInterval: 1000 * 60, // автообновление раз в минуту
-    select: (data) => data.slice().reverse(), // пример select для оптимизации
+    staleTime: 1000 * 60,
+    refetchInterval: 1000 * 60,
+    select: (data) => data.slice().reverse(),
   });
 }
