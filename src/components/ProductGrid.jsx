@@ -1,19 +1,18 @@
-import ProductCard from './ProductCard';
+import React from "react";
+import ProductCard from "./ProductCard.jsx";
 
-function ProductGrid({ products, onClickProduct, wishlist, onToggleWishlist }) {
+export default function ProductGrid({ products, wishlist, onToggleWishlist, onSelectProduct }) {
   return (
     <div className="products-grid">
       {products.map((product) => (
         <ProductCard
           key={product.id}
           product={product}
-          onClickProduct={onClickProduct}
-          isWishlisted={wishlist.includes(product.id)}
+          inWishlist={wishlist?.includes(product.id)}
           onToggleWishlist={onToggleWishlist}
+          onSelect={onSelectProduct}
         />
       ))}
     </div>
   );
 }
-
-export default ProductGrid;

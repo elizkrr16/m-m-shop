@@ -1,22 +1,18 @@
-import { useAppDispatch } from './useAppDispatch';
-import { useAppSelector } from './useAppSelector';
-import {
-  addToCart,
-  removeFromCart,
-  updateQuantity,
-  clearCart,
-} from '../slices/cartSlice';
+import { useAppSelector, useAppDispatch } from './index.js';
+import { addToCart, removeFromCart, updateQuantity, clearCart } from '../slices/cartSlice.js';
 
 export const useCart = () => {
   const dispatch = useAppDispatch();
-  const { items, totalPrice } = useAppSelector((state) => state.cart);
+  const items = useAppSelector(state => state.cart.items);
+  const totalPrice = useAppSelector(state => state.cart.totalPrice);
 
   return {
     items,
     totalPrice,
-    addToCart: (item) => dispatch(addToCart(item)),
-    removeFromCart: (id) => dispatch(removeFromCart(id)),
-    updateQuantity: (id, quantity) => dispatch(updateQuantity({ id, quantity })),
+    itemCount: items.length,
+    addToCart: (product) => dispatch(addToCart(product)),
+    removeFromCart: (productId) => dispatch(removeFromCart(productId)),
+    updateQuantity: (productId, quantity) => dispatch(updateQuantity({ productId, quantity })),
     clearCart: () => dispatch(clearCart()),
   };
 };

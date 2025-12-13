@@ -1,63 +1,47 @@
 import { allProducts } from '../data/products';
 
-function Product({ productId, onNavigate, wishlist, onToggleWishlist }) {
+import { useAppDispatch } from '../store/hooks/useAppDispatch.js';
+import { addToCart } from '../store/slices/cartSlice.js';
+import { toggleWishlist } from '../store/slices/productsSlice.js';
+
+function Product({ productId, onNavigate, wishlist }) {
+  const dispatch = useAppDispatch();
+
   const product = allProducts.find((p) => p.id === productId);
 
   if (!product) {
     return (
-      <main className="main">
-        <div className="error-page">
-          <h1>Товар не найден</h1>
-          <button onClick={() => onNavigate('/catalog')} className="btn-primary">
-            Вернуться в каталог
-          </button>
-        </div>
-      </main>
+      <div className="main">
+        <h2>Товар не найден</h2>
+        <button onClick={() => onNavigate('/catalog')} className="btn-primary">
+          Вернуться в каталог
+        </button>
+      </div>
     );
   }
 
   const isWishlisted = wishlist.includes(product.id);
 
   return (
-    <main className="main product-page">
-      <section className="section product-section">
-        <button onClick={() => onNavigate('/catalog')} className="back-btn">
-          ← Вернуться
+    <div className="main">
+      <button onClick={() => onNavigate('/catalog')} className="back-btn">
+        ← Вернуться
+      </button>
+
+      <h1>{product.name}</h1>
+      <div>{product.price.toLocaleString()} ₽</div>
+      <p>{product.description}</p>
+
+      <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
+        <button onClick={() => dispatch(addToCart(product))}>
+          Добавить в корзину
         </button>
 
-        <div className="product-detail">
-          <div className="product-detail-image">
-            <img src={product.image} alt={product.name} />
-          </div>
-
-          <div className="product-detail-info">
-            <h1>{product.name}</h1>
-            <p className="product-detail-price">{product.price.toLocaleString()} ₽</p>
-            <p className="product-detail-description">{product.description}</p>
-
-            <div className="product-detail-actions">
-              <button className="btn-primary btn-primary--large">
-                Добавить в корзину
-              </button>
-              <button
-                className={`btn-wishlist ${isWishlisted ? 'active' : ''}`}
-                onClick={() => onToggleWishlist(product.id)}
-              >
-                {isWishlisted ? '♥ В избранном' : '♡ Добавить в избранное'}
-              </button>
-            </div>
-
-            <div className="product-detail-info-box">
-              <h3>Описание</h3>
-              <p>
-                Высокое качество материала, премиум пошив. Доступны размеры XS-XXL.
-                Быстрая доставка по России.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+        <button onClick={() => dispatch(toggleWishlist(product.id))}>
+          {/* {isWishlisted ? '♥ В избранном' : '♡ Добавить в избранное'} */}
+        </button>
+      </div>
+    </div>
   );
 }
 

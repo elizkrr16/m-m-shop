@@ -1,60 +1,40 @@
-import { useAppDispatch } from './useAppDispatch';
-import { useAppSelector } from './useAppSelector';
+import { useAppDispatch } from './useAppDispatch.js';
+import { useAppSelector } from './useAppSelector.js';
+import { loginThunk, registerThunk, logoutThunk } from '../thunks/authThunks.js';
 import {
-  loginStart,
-  loginSuccess,
-  loginFailure,
-  logout,
-  clearAuthError,
-} from '../slices/authSlice';
+selectUser,
+selectIsAuthenticated,
+selectAuthError,
+selectIsAdmin,
+} from '../selectors/authSelectors.js';
+import { clearError } from '../slices/authSlice.js';
 
 export const useAuth = () => {
-  const dispatch = useAppDispatch();
-  const { user, isAuthenticated, loading, error } = useAppSelector(
-    (state) => state.auth
-  );
+const dispatch = useAppDispatch();
 
-  const login = async ({ username, password, email }) => {
-    try {
-      dispatch(loginStart());
+const user = useAppSelector(selectUser);
+const isAuthenticated = useAppSelector(selectIsAuthenticated);
+const error = useAppSelector(selectAuthError);
+const isAdmin = useAppSelector(selectIsAdmin);
 
-      // имитация проверки
-      await new Promise((resolve) => setTimeout(resolve, 700));
+const login = (username, password) =>
+dispatch(loginThunk({ username, password }));
 
-      if (!password || password.length < 3) {
-        throw new Error('Слишком короткий пароль');
-      }
+const register = (username, password) =>
+dispatch(registerThunk({ username, password }));
 
-      const role = username === 'admin' && password === '12345' ? 'admin' : 'user';
+const logout = () => dispatch(logoutThunk());
 
-      dispatch(
-        loginSuccess({
-          id: Date.now().toString(),
-          username,
-          email,
-          role,
-        })
-      );
-    } catch (e) {
-      dispatch(loginFailure(e.message || 'Ошибка авторизации'));
-    }
-  };
+const resetError = () => dispatch(clearError());
 
-  const logoutUser = () => {
-    dispatch(logout());
-  };
-
-  const clearError = () => {
-    dispatch(clearAuthError());
-  };
-
-  return {
-    user,
-    isAuthenticated,
-    loading,
-    error,
-    login,
-    logout: logoutUser,
-    clearError,
-  };
+return {
+user,
+isAuthenticated,
+error,
+isAdmin,
+login,
+register,
+logout,
+resetError,
+};
 };

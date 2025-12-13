@@ -1,29 +1,22 @@
-function ProductCard({ product, onClickProduct, isWishlisted, onToggleWishlist }) {
+import React from "react";
+
+export default function ProductCard({ product, inWishlist, onToggleWishlist, onSelect }) {
   return (
-    <article className="product-card">
-      <div
-        className="product-image"
-        style={{ backgroundImage: `url(${product.image})` }}
-      />
-      <div className="product-info">
-        <h3 className="product-name">{product.name}</h3>
-        <p className="product-price">{product.price.toLocaleString()} ₽</p>
+    <article className="product-card" onClick={() => onSelect?.(product.id)}>
+      <div className="product-image">
+        <img src={product.image} alt={product.title} />
       </div>
+      <h3 className="product-name">{product.title}</h3>
+      <div className="product-price">${product.price}</div>
       <button
-        className={`favorite ${isWishlisted ? 'favorite--active' : ''}`}
-        onClick={() => onToggleWishlist(product.id)}
-        aria-label="Добавить в избранное"
+        className={`favorite ${inWishlist ? "favorite--active" : ""}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleWishlist?.(product.id);
+        }}
       >
-        {isWishlisted ? '♥' : '♡'}
-      </button>
-      <button
-        className="product-card-btn"
-        onClick={() => onClickProduct(product.id)}
-      >
-        Подробнее
+        ♥
       </button>
     </article>
   );
 }
-
-export default ProductCard;

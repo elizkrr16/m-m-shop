@@ -1,12 +1,13 @@
 import React from "react";
-
 export default function Header({
+  
   currentPage,
   onNavigate,
   wishlistCount,
   user,
   onLogout,
-}) {
+}) 
+{
   const isActive = (path) => currentPage === path;
 
   return (
@@ -83,5 +84,7 @@ export default function Header({
         </div>
       </div>
     </header>
+    
   );
 }
+

@@ -1,7 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import axios from 'axios';
 
-// тут поставь свой реальный API для товаров
 const API_URL = 'https://fakestoreapi.com/products';
 
 

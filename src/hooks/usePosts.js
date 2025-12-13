@@ -1,14 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
-import { fetchPosts } from '../api/postsApi';
+import { useQuery } from "@tanstack/react-query";
+import { getPosts } from "../api/api.js";
 
-export const POSTS_QUERY_KEY = ['posts'];
+const POSTS_LIMIT = 6;
 
-export function usePosts() {
+export const usePosts = () => {
   return useQuery({
-    queryKey: POSTS_QUERY_KEY,
-    queryFn: fetchPosts,
-    staleTime: 1000 * 60,
-    refetchInterval: 1000 * 60,
-    select: (data) => data.slice().reverse(),
+    queryKey: ["posts", POSTS_LIMIT],
+    queryFn: () => getPosts(POSTS_LIMIT),
   });
-}
+};

@@ -1,95 +1,55 @@
 import { createSlice } from '@reduxjs/toolkit';
-import {
-  fetchProducts,
-  createProduct,
-  updateProductThunk,
-  deleteProductThunk,
-} from '../thunks/productThunks';
 
 const initialState = {
-  items: [],
-  filter: '',
-  sortBy: 'name', // 'name' | 'price'
-  loading: false,
-  error: null,
+  wishlist: [],
+  filters: {
+    category: null,
+    priceRange: [0, 1000],
+  },
+  selectedProduct: null,
 };
 
 const productsSlice = createSlice({
   name: 'products',
   initialState,
   reducers: {
-    setFilter(state, action) {
-      state.filter = action.payload;
+    setWishlist: (state, action) => {
+      state.wishlist = Array.isArray(action.payload) ? action.payload : [];
     },
-    setSortBy(state, action) {
-      state.sortBy = action.payload;
+
+    toggleWishlist: (state, action) => {
+      const productId = action.payload;
+      const index = state.wishlist.indexOf(productId);
+
+      if (index > -1) state.wishlist.splice(index, 1);
+      else state.wishlist.push(productId);
     },
-    clearProductsError(state) {
-      state.error = null;
+
+    setCategory: (state, action) => {
+      state.filters.category = action.payload;
     },
-  },
-  extraReducers: (builder) => {
-    // fetchProducts
-    builder
-      .addCase(fetchProducts.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(fetchProducts.fulfilled, (state, action) => {
-        state.loading = false;
-        state.items = action.payload;
-      })
-      .addCase(fetchProducts.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload || 'Ошибка загрузки товаров';
-      });
 
-    // createProduct
-    builder
-      .addCase(createProduct.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(createProduct.fulfilled, (state, action) => {
-        state.loading = false;
-        state.items.push(action.payload);
-      })
-      .addCase(createProduct.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload || 'Ошибка создания товара';
-      });
+    setPriceRange: (state, action) => {
+      state.filters.priceRange = action.payload;
+    },
 
-    // updateProductThunk
-    builder
-      .addCase(updateProductThunk.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(updateProductThunk.fulfilled, (state, action) => {
-        state.loading = false;
-        const idx = state.items.findIndex((p) => p.id === action.payload.id);
-        if (idx !== -1) {
-          state.items[idx] = action.payload;
-        }
-      })
-      .addCase(updateProductThunk.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload || 'Ошибка обновления товара';
-      });
+    selectProduct: (state, action) => {
+      state.selectedProduct = action.payload;
+    },
 
-    // deleteProductThunk
-    builder
-      .addCase(deleteProductThunk.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(deleteProductThunk.fulfilled, (state, action) => {
-        state.loading = false;
-        state.items = state.items.filter((p) => p.id !== action.payload);
-      })
-      .addCase(deleteProductThunk.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload || 'Ошибка удаления товара';
-      });
+    clearFilters: (state) => {
+      state.filters = { category: null, priceRange: [0, 1000] };
+    },
   },
 });
 
-export const { setFilter, setSortBy, clearProductsError } = productsSlice.actions;
+export const {
+  setWishlist,
+  toggleWishlist,
+  setCategory,
+  setPriceRange,
+  selectProduct,
+  clearFilters,
+} = productsSlice.actions;
+
 export default productsSlice.reducer;

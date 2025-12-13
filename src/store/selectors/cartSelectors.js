@@ -12,7 +12,6 @@ export const selectCartTotalPrice = createSelector(
   (cart) => cart.totalPrice
 );
 
-// пример вычисляемого значения
 export const selectCartItemsWithSubtotal = createSelector(
   [selectCartItems],
   (items) =>

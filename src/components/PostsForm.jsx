@@ -1,62 +1,60 @@
-import { usePostForm } from '../hooks/usePostForm';
+import React, { useEffect, useMemo, useState } from 'react';
 
-function PostsForm({
-  onPostCreated,
-  editingPost,
-  onEditingComplete,
-  isSubmitting,
-  onCancelEdit,
-}) {
-  const { title, body, setTitle, setBody, reset } = usePostForm(editingPost);
+export default function PostsForm({ onSubmit, initialData, onCancel }) {
+  const safeInitial = useMemo(() => (initialData && typeof initialData === 'object' ? initialData : null), [initialData]);
+
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [image, setImage] = useState('');
+
+  useEffect(() => {
+    setTitle(safeInitial?.title || '');
+    setBody(safeInitial?.body || '');
+    setImage(safeInitial?.image || '');
+  }, [safeInitial]);
+
+  const isEditing = Boolean(safeInitial?.id);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!title.trim() || !body.trim()) return;
-
-    const payload = { title, body };
-
-    if (editingPost) {
-      onEditingComplete(payload);
-    } else {
-      onPostCreated(payload);
-    }
-
-    reset();
+    onSubmit?.({ title, body, image });
   };
 
   return (
     <form className="posts-form" onSubmit={handleSubmit}>
       <input
-        type="text"
         className="posts-input"
-        placeholder="Заголовок новости"
+        placeholder="Заголовок"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
+
       <textarea
         className="posts-textarea"
         placeholder="Текст новости"
-        rows={4}
         value={body}
         onChange={(e) => setBody(e.target.value)}
+        rows={5}
       />
-      <button className="btn-primary" type="submit" disabled={isSubmitting}>
-        {editingPost ? 'Сохранить изменения' : 'Добавить новость'}
-      </button>
-      {editingPost && (
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={() => {
-            reset();
-            onCancelEdit?.();
-          }}
-        >
-          Отменить редактирование
+
+      <input
+        className="posts-input"
+        placeholder="URL картинки (необязательно)"
+        value={image}
+        onChange={(e) => setImage(e.target.value)}
+      />
+
+      <div className="posts-actions">
+        <button className="posts-action" type="submit">
+          {isEditing ? 'Сохранить' : 'Создать'}
         </button>
-      )}
+
+        {isEditing ? (
+          <button className="posts-action" type="button" onClick={() => onCancel?.()}>
+            Отмена
+          </button>
+        ) : null}
+      </div>
     </form>
   );
 }
-
-export default PostsForm;

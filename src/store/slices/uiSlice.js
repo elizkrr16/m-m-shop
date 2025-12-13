@@ -1,42 +1,48 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
-  sidebarOpen: false,
-  modalOpen: false,
-  modalType: null, // 'add-product' | 'edit-product' | 'confirm-delete'
-  notification: null, // { message, type }
+  isLoading: false,
+  isMobileMenuOpen: false,
+  isModalOpen: false,
+  notification: null,  // { type, message }
 };
 
 const uiSlice = createSlice({
   name: 'ui',
   initialState,
   reducers: {
-    toggleSidebar(state) {
-      state.sidebarOpen = !state.sidebarOpen;
+    // ЭКШЕН 1: Включить загрузку
+    setLoading: (state, action) => {
+      state.isLoading = action.payload;
     },
-    openModal(state, action) {
-      state.modalOpen = true;
-      state.modalType = action.payload;
+
+    // ЭКШЕН 2: Переключить мобильное меню
+    toggleMobileMenu: (state) => {
+      state.isMobileMenuOpen = !state.isMobileMenuOpen;
     },
-    closeModal(state) {
-      state.modalOpen = false;
-      state.modalType = null;
+
+    // ЭКШЕН 3: Открыть/закрыть модальное окно
+    toggleModal: (state, action) => {
+      state.isModalOpen = action.payload !== undefined ? action.payload : !state.isModalOpen;
     },
-    showNotification(state, action) {
-      state.notification = action.payload; // { message, type }
+
+    // ЭКШЕН 4: Показать уведомление
+    showNotification: (state, action) => {
+      state.notification = action.payload;  // { type: 'success'|'error', message: '...' }
     },
-    hideNotification(state) {
+
+    //  ЭКШЕН 5: Скрыть уведомление
+    clearNotification: (state) => {
       state.notification = null;
     },
   },
 });
 
-export const {
-  toggleSidebar,
-  openModal,
-  closeModal,
-  showNotification,
-  hideNotification,
+export const { 
+  setLoading, 
+  toggleMobileMenu, 
+  toggleModal, 
+  showNotification, 
+  clearNotification 
 } = uiSlice.actions;
-
 export default uiSlice.reducer;

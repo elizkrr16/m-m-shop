@@ -1,64 +1,63 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const initialItems = localStorage.getItem('cart')
-  ? JSON.parse(localStorage.getItem('cart'))
-  : [];
-
-const calcTotal = (items) =>
-  items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
 const initialState = {
-  items: initialItems,
-  totalPrice: calcTotal(initialItems),
+  items: [],              // [{ id, title, price, quantity }, ...]
+  totalPrice: 0,
 };
 
 const cartSlice = createSlice({
   name: 'cart',
   initialState,
   reducers: {
-    addToCart(state, action) {
-      const newItem = action.payload;
-      const existing = state.items.find((i) => i.id === newItem.id);
-
+    // ЭКШЕН 1: Добавить товар в корзину
+    addToCart: (state, action) => {
+      const product = action.payload;
+      const existing = state.items.find(item => item.id === product.id);
+      
       if (existing) {
-        existing.quantity += newItem.quantity;
+        existing.quantity += 1;
       } else {
-        state.items.push(newItem);
+        state.items.push({ 
+          ...product, 
+          quantity: 1 
+        });
       }
+      
+      state.totalPrice = state.items.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+      );
+    },
 
-      state.totalPrice = calcTotal(state.items);
-      localStorage.setItem('cart', JSON.stringify(state.items));
+    // ЭКШЕН 2: Удалить из корзины
+    removeFromCart: (state, action) => {
+      state.items = state.items.filter(item => item.id !== action.payload);
+      state.totalPrice = state.items.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+      );
     },
-    removeFromCart(state, action) {
-      state.items = state.items.filter((i) => i.id !== action.payload);
-      state.totalPrice = calcTotal(state.items);
-      localStorage.setItem('cart', JSON.stringify(state.items));
-    },
-    updateQuantity(state, action) {
-      const { id, quantity } = action.payload;
-      const item = state.items.find((i) => i.id === id);
-      if (item) {
+
+    // ЭКШЕН 3: Изменить количество
+    updateQuantity: (state, action) => {
+      const { productId, quantity } = action.payload;
+      const item = state.items.find(i => i.id === productId);
+      if (item && quantity > 0) {
         item.quantity = quantity;
-        if (item.quantity <= 0) {
-          state.items = state.items.filter((i) => i.id !== id);
-        }
       }
-      state.totalPrice = calcTotal(state.items);
-      localStorage.setItem('cart', JSON.stringify(state.items));
+      state.totalPrice = state.items.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+      );
     },
-    clearCart(state) {
+
+    // ЭКШЕН 4: Очистить корзину
+    clearCart: (state) => {
       state.items = [];
       state.totalPrice = 0;
-      localStorage.removeItem('cart');
     },
   },
 });
 
-export const {
-  addToCart,
-  removeFromCart,
-  updateQuantity,
-  clearCart,
-} = cartSlice.actions;
-
+export const { addToCart, removeFromCart, updateQuantity, clearCart } = cartSlice.actions;
 export default cartSlice.reducer;
